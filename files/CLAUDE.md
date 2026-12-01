@@ -45,7 +45,7 @@ kívüli S javítás: `fix/<slug>`, fázis nélkül.
 | 1. Constitution (egyszer, utána élő) | `/constitution` | `specs/` interjú alapján megírva |
 | 2. Feature spec | `/feature-spec` | fokozat (S/M/L), branch + `Plans/<dir>/`: S/M-nél egy `spec.md`, L-nél 3 fájl és `validate.sh`, **kód nélkül** |
 | 3. Owner jóváhagyás | az owner elküldi: `#spec-ok` | ezen a branchen feloldódik a kódszerkesztés |
-| 4. Implementáció | (prompt) | kód, feladatcsoportonként |
+| 4. Implementáció | (a `#spec-ok` után magától, friss subagentekkel) | kód, feladatcsoportonként |
 | 5. Validáció | `/validate-feature` | ellenőrzések lefutnak, eltérések javítva, roadmap kipipálva, merge |
 | 6. Újratervezés | `/replan` | roadmap, constitution és munkafolyamat frissítve |
 

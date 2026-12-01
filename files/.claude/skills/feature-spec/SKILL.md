@@ -93,7 +93,6 @@ for an M with automated checks worth scripting. **L:** `plan.md`,
   ablakban"): the commit `docs(plans): add spec for <feature>` and any other
   open choice of this step.
 - Tell the owner at the end of the message, in the chat: when the spec is
-  right, start a line of the message with `#spec-ok`. Then start a fresh
-  context (`/clear`) and give the implementation prompt for the level. L:
-  "Implement the task groups in Plans/<dir>/plan.md." S and M: "Implement
-  Plans/<dir>/spec.md, then run its Ellenőrzés checks."
+  right, start a line of the message with `#spec-ok`. Nothing else is needed:
+  after it you start the implementation at once, in fresh subagents
+  (`implement.md`); no `/clear`, no implementation prompt to paste.

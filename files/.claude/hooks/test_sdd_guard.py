@@ -220,6 +220,18 @@ class CodeGate(Repo):
         self.assertFalse(self.edit("src/app.ts"))
         self.assertFalse(self.bash("echo 'x' > src/util.ts"))
 
+    def test_approval_tells_the_agent_to_go_on_with_fresh_subagents(self):
+        # Regression: the reply said "Implement it now" while the skill told the
+        # owner to /clear first; agents followed one or the other at random.
+        self.feature(level="M")
+        out = self.say("#spec-ok")
+        self.assertIn("fresh subagent", out)
+        self.assertIn("implement.md", out)
+        self.assertIn("do not ask the owner for /clear", out)
+        self.git("checkout", "-q", "main")
+        self.feature("feature/phase-2-more")
+        self.assertIn("execute-plan", self.say("#spec-ok"))
+
     def test_approval_is_per_branch(self):
         self.feature()
         self.say("#spec-ok")
