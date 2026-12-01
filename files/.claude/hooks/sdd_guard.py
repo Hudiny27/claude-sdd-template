@@ -902,9 +902,14 @@ def approve(payload, proj):
     )
     print(
         "SDD: the owner approved " + spec + " for branch " + branch + ". Code edits "
-        "are allowed on this branch now. "
-        + ("Implement plan.md task group by task group." if spec_level(root, spec) == "L"
-           else "Implement it as spec.md describes, then run its Ellenőrzés checks.")
+        "are allowed on this branch now. Start the implementation right away, in fresh "
+        "subagents, so the spec and not this conversation carries the intent "
+        "(.claude/skills/feature-spec/implement.md): "
+        + ("run " + spec + "/plan.md with the execute-plan skill, one fresh subagent per task group."
+           if spec_level(root, spec) == "L"
+           else "hand " + spec + "/spec.md to one fresh implementer subagent, check its diff, then run "
+                "its Ellenőrzés checks.")
+        + " Do not stop here, and do not ask the owner for /clear."
     )
 
 
