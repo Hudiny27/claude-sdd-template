@@ -275,10 +275,34 @@ wait_port() {
 }
 
 # export_main DIR [REF]: export REF (default main) from the repo into DIR
-# with git archive; fail if the export is empty.
+# with git archive; fail if the export is empty. DIR must be given, lie
+# outside the repository (use $SDD_TMP) and be empty or missing; otherwise
+# nothing is extracted.
 export_main() {
-  local dir="$1" ref="${2:-main}"
-  mkdir -p "$dir"
+  local dir="${1:-}" ref="${2:-main}" abs root
+  # Never extract into the working tree: an empty or wrong target would
+  # overwrite uncommitted work with main's files.
+  if [ -z "$dir" ]; then
+    _sdd_err "export_main: no target folder given (use a folder under \$SDD_TMP)"
+    return 1
+  fi
+  if [ -z "${SDD_ROOT:-}" ]; then
+    _sdd_err "export_main: SDD_ROOT is not set; run sdd_init first"
+    return 1
+  fi
+  abs="$(realpath -m -- "$dir")" || return 1
+  root="$(realpath -m -- "$SDD_ROOT")" || return 1
+  case "$abs/" in
+    "$root"/*)
+      _sdd_err "export_main: target $dir is inside the repository; use a folder under \$SDD_TMP"
+      return 1 ;;
+  esac
+  mkdir -p -- "$abs" || return 1
+  if [ -n "$(ls -A -- "$abs")" ]; then
+    _sdd_err "export_main: target $dir is not empty"
+    return 1
+  fi
+  dir="$abs"
   if ! git -C "$SDD_ROOT" rev-parse --verify -q "$ref^{commit}" >/dev/null; then
     _sdd_err "export_main: no such ref: $ref"
     return 1
@@ -506,7 +530,11 @@ prove_red() {
     echo "usage: prove_red --base REF --timeout S [--files PATH...] -- CMD..."
     return 2
   fi
-  dir="$(mktemp -d "$SDD_TMP/red.XXXXXX")"
+  if [ -z "${SDD_TMP:-}" ] || [ ! -d "$SDD_TMP" ]; then
+    echo "prove_red: no temp folder (\$SDD_TMP); run sdd_init first"
+    return 1
+  fi
+  dir="$(mktemp -d "$SDD_TMP/red.XXXXXX")" || return 1
   export_main "$dir" "$base" >/dev/null || return 1
   for f in ${files[@]+"${files[@]}"}; do
     mkdir -p "$dir/$(dirname "$f")"

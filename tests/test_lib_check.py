@@ -258,6 +258,37 @@ def test_export_main_fails_on_missing_ref(repo):
     assert "no such ref" in r.stdout
 
 
+def test_export_main_refuses_an_empty_target_and_keeps_uncommitted_work(repo):
+    # Regression: an empty target extracted main into the repo root and
+    # overwrote uncommitted changes (video_tutorial_wf, 2026-12-01).
+    repo.write("src/app.py", "print('uncommitted work')\n")
+    # called directly, without check's errexit, as an agent's shell would
+    r = repo.run('set +e\nexport_main ""; echo "rc=$?"\ncheck E1 ok true\nsdd_finish\n')
+    assert "rc=1" in r.stdout
+    assert "target" in r.stdout + r.stderr
+    assert (repo.path / "src/app.py").read_text() == "print('uncommitted work')\n"
+
+
+def test_export_main_refuses_a_target_inside_the_repo_or_not_empty(repo):
+    repo.write("src/app.py", "print('uncommitted work')\n")
+    r = repo.run('check E1 root export_main "$SDD_ROOT"\n'
+                 'check E2 sub export_main "$SDD_ROOT/sub"\n'
+                 'mkdir -p "$SDD_TMP/full"; touch "$SDD_TMP/full/x"\n'
+                 'check E3 full export_main "$SDD_TMP/full"\nsdd_finish\n')
+    assert r.returncode == 1
+    assert "FAILED: E1 E2 E3" in r.stdout
+    assert (repo.path / "src/app.py").read_text() == "print('uncommitted work')\n"
+    assert not (repo.path / "sub").exists()
+
+
+def test_prove_red_without_a_temp_dir_touches_nothing(repo):
+    repo.write("src/app.py", "print('uncommitted work')\n")
+    r = repo.run('set +e\nT="$SDD_TMP"; SDD_TMP=""\nprove_red --base main --timeout 10 -- false; echo "rc=$?"\n'
+                 'SDD_TMP="$T"\ncheck R1 ok true\nsdd_finish\n')
+    assert "rc=1" in r.stdout
+    assert (repo.path / "src/app.py").read_text() == "print('uncommitted work')\n"
+
+
 # --- run_suite ---------------------------------------------------------------
 
 def test_run_suite_green_twice(repo):
